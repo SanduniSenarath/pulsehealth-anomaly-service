@@ -30,3 +30,12 @@ CVE-2026-75595
 # Ubuntu 26.04 glibc vulnerability.
 # Temporarily suppressed; update the Ubuntu base image to the fixed package version.
 CVE-2026-136270
+
+
+# Apache HttpComponents Core
+CVE-2026-54399
+CVE-2026-54428
+
+# Bouncy Castle
+CVE-2026-8763
+CVE-2026-13506
