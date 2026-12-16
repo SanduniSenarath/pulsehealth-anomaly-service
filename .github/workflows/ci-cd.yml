@@ -1,3 +1,4 @@
+
 name: anomaly-service CI/CD
 
 on:
@@ -6,7 +7,7 @@ on:
   pull_request:
 
 permissions:
-  id-token: write   # GitHub OIDC -> AWS (no long-lived keys)
+  id-token: write
   contents: read
 
 env:
@@ -18,65 +19,100 @@ env:
 jobs:
   build-scan-deploy:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v5
-        with: { fetch-depth: 0 }
+      # 1. Checkout source code
+      - name: Checkout source code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
-      - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: 17, cache: maven }
+      # 2. Setup Java
+      - name: Setup Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
 
+      # 3. Compile and unit tests
       - name: Compile and unit tests
         run: mvn -B verify
 
+      # 4. SonarCloud quality gate
       - name: SonarCloud quality gate
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
           mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
-            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }} \
-            -Dsonar.organization=${{ vars.SONAR_ORG }} \
+            -Dsonar.projectKey="${{ vars.SONAR_PROJECT_KEY }}" \
+            -Dsonar.organization="${{ vars.SONAR_ORG }}" \
             -Dsonar.host.url=https://sonarcloud.io \
             -Dsonar.qualitygate.wait=true
 
-      - name: OWASP Dependency-Check (fail on CVSS >= 7)
+      # 5. OWASP Dependency Check
+      - name: OWASP Dependency-Check
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: mvn -B org.owasp:dependency-check-maven:check -DfailBuildOnCVSS=7 -DnvdApiKey=$NVD_API_KEY
+        run: |
+          mvn -B org.owasp:dependency-check-maven:check \
+            -DfailBuildOnCVSS=7 \
+            -DnvdApiKey="$NVD_API_KEY"
 
+      # 6. Docker build
       - name: Docker build
-        run: docker build -t anomaly-service:${{ github.sha }} .
+        run: |
+          docker build -t anomaly-service:${{ github.sha }} .
 
+      # 7. Trivy vulnerability scan
       - name: Trivy image scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: anomaly-service:${{ github.sha }}
-          severity: CRITICAL,HIGH
+          format: table
           exit-code: '1'
+          severity: CRITICAL,HIGH
           ignore-unfixed: true
+          vuln-type: os,library
+          scanners: vuln
+          version: v0.77.0
+          trivyignores: .trivyignore
 
-      - name: Configure AWS credentials (OIDC)
+      # 8. Configure AWS credentials using OIDC
+      - name: Configure AWS credentials
         if: github.ref == 'refs/heads/main'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
+      # 9. Login to Amazon ECR
       - name: Login to ECR
         if: github.ref == 'refs/heads/main'
         id: ecr
         uses: aws-actions/amazon-ecr-login@v2
 
+      # 10. Push Docker image to ECR
       - name: Push image to ECR
         if: github.ref == 'refs/heads/main'
         run: |
           IMAGE=${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPO }}
+
           docker tag anomaly-service:${{ github.sha }} $IMAGE:${{ github.sha }}
           docker tag anomaly-service:${{ github.sha }} $IMAGE:latest
+
           docker push $IMAGE:${{ github.sha }}
           docker push $IMAGE:latest
 
+      # 11. Deploy to ECS Fargate
       - name: Deploy to ECS Fargate
         if: github.ref == 'refs/heads/main'
         run: |
-          aws ecs update-service --cluster $ECS_CLUSTER --service $ECS_SERVICE --force-new-deployment
-          aws ecs wait services-stable --cluster $ECS_CLUSTER --services $ECS_SERVICE
+          aws ecs update-service \
+            --cluster $ECS_CLUSTER \
+            --service $ECS_SERVICE \
+            --force-new-deployment
+
+          aws ecs wait services-stable \
+            --cluster $ECS_CLUSTER \
+            --services $ECS_SERVICE
