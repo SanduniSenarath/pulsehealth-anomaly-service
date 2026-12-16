@@ -1,0 +1,12 @@
+{
+  "eventId": "EVT-T-02",
+  "readingId": "T-02",
+  "patientId": "P100",
+  "deviceId": "DEV100",
+  "timestamp": "2026-12-12T10:02:00Z",
+  "heartRate": 120,
+  "temperature": 38.0,
+  "spo2": 94,
+  "systolicBP": 140,
+  "diastolicBP": 90
+}

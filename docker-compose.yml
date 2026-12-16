@@ -1,0 +1,22 @@
+# Local testing with LocalStack (fake DynamoDB + Kinesis + SQS)
+services:
+  localstack:
+    image: localstack/localstack:3
+    ports: ["4566:4566"]
+    environment:
+      SERVICES: dynamodb,kinesis,sqs
+    volumes:
+      - ./scripts/localstack-init.sh:/etc/localstack/init/ready.d/init.sh
+
+  anomaly-service:
+    build: .
+    ports: ["8083:8083"]
+    depends_on: [localstack]
+    environment:
+      AWS_ENDPOINT: http://localstack:4566
+      AWS_REGION: ap-south-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AUTO_CREATE_TABLES: "true"
+      SEED_DEFAULT_RULES: "true"
+      KINESIS_START: TRIM_HORIZON

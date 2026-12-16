@@ -1,0 +1,11 @@
+{
+  "eventId": "EVT-T-23",
+  "readingId": "T-23",
+  "deviceId": "DEV100",
+  "timestamp": "2026-12-12T10:23:00Z",
+  "heartRate": 75,
+  "temperature": 37.0,
+  "spo2": 80,
+  "systolicBP": 120,
+  "diastolicBP": 80
+}
