@@ -12,8 +12,12 @@ eureka:
     fetch-registry: true
     service-url:
       defaultZone: http://54.253.88.82:8761/eureka/
+
   instance:
     prefer-ip-address: true
+    ip-address: ${EUREKA_INSTANCE_IP:15.135.220.202}
+    non-secure-port: 8083
+    instance-id: ${spring.application.name}:${EUREKA_INSTANCE_IP:15.135.220.202}:8083
 
 management:
   endpoints:
