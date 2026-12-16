@@ -1,3 +1,4 @@
+
 server:
   port: 8083
 
@@ -11,7 +12,6 @@ eureka:
     fetch-registry: true
     service-url:
       defaultZone: http://54.253.88.82:8761/eureka/
-
   instance:
     prefer-ip-address: true
 
@@ -24,24 +24,30 @@ management:
 anomaly:
   aws:
     region: ${AWS_REGION:ap-southeast-2}
-    endpoint: ${AWS_ENDPOINT:}              # set to http://localhost:4566 for LocalStack
+    endpoint: ${AWS_ENDPOINT:}
     auto-create-tables: ${AUTO_CREATE_TABLES:false}
+
   tables:
     anomalies: ${ANOMALY_TABLE:AnomalyResults}
     thresholds: ${THRESHOLD_TABLE:ClinicalThresholds}
+
   kinesis:
     enabled: ${KINESIS_ENABLED:true}
     stream-name: ${KINESIS_STREAM:pulsehealth-telemetry-stream}
-    start-position: ${KINESIS_START:LATEST}   # LATEST or TRIM_HORIZON
+    start-position: ${KINESIS_START:LATEST}
     poll-interval-ms: 500
+
   queues:
-    critical-name: ${CRITICAL_QUEUE:pulsehealth-critical-anomaly-queue}   # consumed by Member 04
-    archive-name: ${ARCHIVE_QUEUE:pulsehealth-archive-queue}              # consumed by Member 05
+    critical-name: ${CRITICAL_QUEUE:pulsehealth-critical-anomaly-queue}
+    archive-name: ${ARCHIVE_QUEUE:pulsehealth-archive-queue}
     archive-enabled: ${ARCHIVE_ENABLED:true}
+
   rules:
     cache-ttl-seconds: 30
     seed-defaults: ${SEED_DEFAULT_RULES:false}
+
   store-normal-results: false
+
   input:
-    mode: ${INPUT_MODE:kinesis}                      # kinesis or sqs
-    queue-name: ${INPUT_QUEUE:pulsehealth-telemetry-input-queue}\
+    mode: ${INPUT_MODE:kinesis}
+    queue-name: ${INPUT_QUEUE:pulsehealth-telemetry-input-queue}
