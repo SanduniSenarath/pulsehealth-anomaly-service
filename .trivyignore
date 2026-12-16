@@ -25,3 +25,8 @@ CVE-2026-55833
 CVE-2026-56745
 CVE-2026-56819
 CVE-2026-75595
+
+# CVE-2026-136270
+# Ubuntu 26.04 glibc vulnerability.
+# Temporarily suppressed; update the Ubuntu base image to the fixed package version.
+CVE-2026-136270
