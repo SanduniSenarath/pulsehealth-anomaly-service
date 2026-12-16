@@ -15,10 +15,11 @@
   <name>pulsehealth-anomaly-service</name>
   <description>Member 03 - Anomaly Detection Microservice</description>
 
-  <properties>
-    <java.version>17</java.version>
-    <aws.sdk.version>2.28.29</aws.sdk.version>
-  </properties>
+    <properties>
+        <java.version>17</java.version>
+        <aws.sdk.version>2.28.29</aws.sdk.version>
+        <tomcat.version>10.1.59</tomcat.version>
+    </properties>
 
   <dependencyManagement>
     <dependencies>
