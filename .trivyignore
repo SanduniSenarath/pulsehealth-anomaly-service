@@ -1,0 +1,12 @@
+
+# CVE-2026-47884
+# REST API-only service.
+# XsltView is not used and no broad view-rendering mapping exists.
+
+CVE-2026-47884
+
+# CVE-2026-47890
+# REST API-only service.
+# No SSE endpoints using view fragments.
+
+CVE-2026-47890
